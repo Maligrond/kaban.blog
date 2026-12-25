@@ -3,7 +3,7 @@ import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import { SITE, HOME, SOCIALS } from "@consts";
 import { getCollection } from "astro:content";
-import NotePreview from "@components/NotePreview.astro";
+import HomePost from "@components/HomePost.astro";
 const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
@@ -22,7 +22,6 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
           <p>Пишу о жизни и поездках. Здесь же — мои книги, игры и места.</p>
           <div class="letter-links">
             <a href="/about/">Немного обо мне</a>
-            <a href="/rss.xml">Читать по RSS ↗</a>
           </div>
         </div>
       </section>
@@ -31,7 +30,7 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
           Последние записи
         </h2>
         {recent.map((post) => (
-          <NotePreview post={post} />
+          <HomePost post={post} />
         ))}
         <a class="archive-link" href="/blog/">
           Все записи <span aria-hidden="true">→</span>
@@ -64,7 +63,7 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
     display: flex;
     align-items: flex-start;
     gap: 18px;
-    margin: 4px 0 32px;
+    margin: 4px 0 36px;
   }
   .letter-hello img {
     flex: none;
@@ -73,15 +72,15 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
   }
   .letter-hello h1 {
     font:
-      700 25px/1.15 "PT Sans",
+      700 27px/1.16 var(--journal-ui-font),
       sans-serif;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.035em;
   }
   .letter-hello p {
-    margin-top: 6px;
+    margin-top: 7px;
     font:
-      17px/1.45 Georgia,
-      serif;
+      18px/1.5 var(--journal-ui-font),
+      sans-serif;
   }
   .letter-links {
     display: flex;
@@ -89,21 +88,22 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
     gap: 6px 18px;
     margin-top: 8px;
     font:
-      14px/1.5 "PT Sans",
+      14px/1.5 var(--journal-ui-font),
       sans-serif;
     color: var(--journal-accent);
   }
   .letter-feed {
-    margin-top: 32px;
+    margin-top: 36px;
     border-top: 1px solid var(--journal-rule);
-    padding-top: 20px;
+    padding-top: 22px;
   }
   .letter-label {
-    margin-bottom: 18px;
+    margin-bottom: 14px;
     color: var(--journal-muted);
     font:
-      14px/1.4 "PT Sans",
+      700 18px/1.3 var(--journal-ui-font),
       sans-serif;
+    letter-spacing: -.02em;
   }
   .letter-collections {
     display: flex;
@@ -113,7 +113,7 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
     margin-top: 25px;
     border-top: 1px solid var(--journal-rule);
     font:
-      20px/1.4 "PT Sans",
+      20px/1.4 var(--journal-ui-font),
       sans-serif;
   }
   .letter-contact {
@@ -122,7 +122,7 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
     gap: 8px 20px;
     margin-top: 12px;
     font:
-      14px/1.5 "PT Sans",
+      14px/1.5 var(--journal-ui-font),
       sans-serif;
     color: var(--journal-muted);
   }
@@ -139,10 +139,10 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
       height: 44px;
     }
     .letter-hello h1 {
-      font-size: 23px;
+      font-size: 24px;
     }
     .letter-hello p {
-      font-size: 16px;
+      font-size: 17px;
     }
   }
 </style>

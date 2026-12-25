@@ -1,4 +1,4 @@
-.further-posts { margin-top: 32px; font-family: "PT Sans", sans-serif; }
+.further-posts { margin-top: 32px; font-family: var(--journal-ui-font), sans-serif; }
   .further-posts > h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
   .further-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; margin: 0; padding: 0; list-style: none; }
   .further-grid-few { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -10,7 +10,7 @@
   .further-link h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 400; letter-spacing: -.01em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--journal-rule); overflow-wrap: anywhere; }
   .further-lead h3 { font-size: 25px; font-weight: 700; }
   .further-link:hover h3 { color: var(--journal-accent); text-decoration-color: var(--journal-accent); }
-  .further-excerpt { margin: 8px 0 4px; font: 17px/1.4 "PT Sans", sans-serif; }
+  .further-excerpt { margin: 8px 0 4px; font: 17px/1.4 var(--journal-ui-font), sans-serif; }
   .further-date { display: block; margin-top: 5px; color: var(--journal-muted); font-size: 13px; line-height: 1.4; }
   @media (max-width: 640px) {
     .further-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }

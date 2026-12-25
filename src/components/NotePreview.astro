@@ -150,7 +150,7 @@ const cover = post.data.coverDisabled
     padding: 0 0 28px;
   }
   .flow-note + .flow-note {
-    padding-top: 24px;
+    padding-top: 26px;
     border-top: 1px solid var(--journal-rule);
   }
   .flow-note h2 {
@@ -160,19 +160,21 @@ const cover = post.data.coverDisabled
   }
   .flow-note .note-excerpt {
     font-size: 20px;
-    line-height: 1.55;
-    margin-top: 10px;
+    line-height: 1.58;
+    max-width: 68ch;
+    margin-top: 12px;
   }
   .flow-photo {
     display: block;
-    margin-top: 16px;
+    margin-top: 18px;
   }
   .flow-photo img {
     display: block;
-    width: 100%;
-    height: auto;
-    max-height: 380px;
-    object-fit: cover;
+    width: auto;
+    max-width: 100%;
+    max-height: min(440px, 60vw);
+    object-fit: contain;
+    object-position: left center;
   }
   .short-note h2 {
     font-size: clamp(25px, 3vw, 30px);
@@ -183,13 +185,19 @@ const cover = post.data.coverDisabled
       margin-left: 14px;
     }
   }
+  @media (max-width: 640px) {
+    .flow-note .note-excerpt {
+      font-size: 18px;
+      line-height: 1.62;
+    }
+  }
 </style>
 
 <style is:global>
   .inline-note-text {
     font:
-      20px/1.55 Georgia,
-      serif;
+      19px/1.6 var(--journal-ui-font),
+      sans-serif;
     max-width: 850px;
   }
   .inline-note-text p + p {
@@ -203,10 +211,12 @@ const cover = post.data.coverDisabled
 
 <style>
   .preview-photo-caption {
-    margin-top: 5px;
+    max-width: 68ch;
+    margin-top: 8px;
     color: var(--journal-muted);
     font:
-      13px/1.4 "PT Sans",
+      14px/1.5 var(--journal-ui-font),
       sans-serif;
+    text-wrap: pretty;
   }
 </style>

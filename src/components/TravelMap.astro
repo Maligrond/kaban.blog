@@ -52,7 +52,7 @@ const places = await Promise.all(locatedCities.sort((a,b) => a.data.title.locale
   .travel-map-regions button[aria-pressed="true"] { color:var(--journal-accent); border-bottom-color:currentColor; }
   .travel-map-tools select { color:var(--journal-muted); background:var(--journal-paper); border:1px solid var(--journal-rule); padding:4px 8px; border-radius:3px; max-width:100%; }
   .travel-map-canvas { height:440px; width:100%; isolation:isolate; background:var(--journal-rule); border:1px solid var(--journal-rule); z-index:0; }
-  .travel-map-hint { margin-top:7px; color:var(--journal-muted); font:13px/1.4 'PT Sans',sans-serif; }
+  .travel-map-hint { margin-top:7px; color:var(--journal-muted); font:13px/1.4 var(--journal-ui-font),sans-serif; }
   .travel-map-canvas .leaflet-tile-pane { filter:grayscale(.95) sepia(.12); }
   html.dark .travel-map-canvas .leaflet-tile-pane { filter:grayscale(1) invert(1) brightness(.85); }
   .travel-map-canvas .leaflet-control-attribution { background:var(--journal-paper); color:var(--journal-muted); font-size:10px; }
@@ -60,7 +60,7 @@ const places = await Promise.all(locatedCities.sort((a,b) => a.data.title.locale
   .travel-map-canvas .leaflet-bar a { background:var(--journal-paper); color:var(--journal-ink); border-color:var(--journal-rule); }
   .travel-map-canvas .leaflet-bar a:hover { background:var(--journal-rule); }
   .travel-map-canvas .leaflet-popup-content-wrapper, .travel-map-canvas .leaflet-popup-tip { background:var(--journal-paper); color:var(--journal-ink); border-radius:3px; }
-  .travel-map-canvas .leaflet-popup-content { margin:14px; width:220px !important; font:15px/1.4 'PT Sans',sans-serif; }
+  .travel-map-canvas .leaflet-popup-content { margin:14px; width:220px !important; font:15px/1.4 var(--journal-ui-font),sans-serif; }
   .travel-map-canvas .leaflet-popup-close-button { color:var(--journal-muted); }
   .travel-map-point { background:none; border:0; display:grid; place-items:center; }
   .travel-map-point::after { content:''; width:9px; height:9px; background:var(--journal-accent); border:2px solid var(--journal-paper); border-radius:50%; box-shadow:0 0 0 1px var(--journal-accent); }

@@ -22,8 +22,11 @@ export class AuthorAPI {
   constructor(session) { this.session = session; }
   async proxy(action, params = {}) {
     if (!LOCAL || this.session.type !== 'local') throw new Error('Локальный режим недоступен.');
-    const response = await fetch('http://localhost:8081/api/v1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, params: { branch: 'main', ...params } }) });
-    if (!response.ok) throw new Error('Локальный редактор недоступен. Запусти npm run cms.');
+    let response;
+    try {
+      response = await fetch('http://127.0.0.1:8081/api/v1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, params: { branch: 'main', ...params } }), signal:AbortSignal.timeout(10000) });
+    } catch {throw new Error('Нет соединения с локальным редактором. Перезапусти npm run dev или запусти npm run cms.');}
+    if (!response.ok) throw new Error('Локальный редактор не выполнил запрос. Проверь терминал npm run dev.');
     return response.json();
   }
   async github(path, method = 'GET', body) {

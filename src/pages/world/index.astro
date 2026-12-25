@@ -27,10 +27,6 @@ const countryGroups = countries
         Number(a.cities.some((city) => city.data.photo)) ||
       a.name.localeCompare(b.name, "ru"),
   );
-const favorites = cities
-  .filter((city) => city.data.favorite)
-  .sort((a, b) => a.data.title.localeCompare(b.data.title, "ru"))
-  .slice(0, 8);
 const stories = (await getCollection("blog"))
   .filter(
     (post) =>
@@ -56,10 +52,9 @@ const stories = (await getCollection("blog"))
       </div>
       <div class="world-summary">
         <span>
-          Городов: {cities.length} <span aria-hidden="true">·</span> Стран:{" "}
-          {countries.length}
+          {cities.length} городов <span aria-hidden="true">·</span> {countries.length} стран
         </span>
-        <a href="/about/countries/">Все города с оценками ↗</a>
+        <a href="/about/countries/">Оценки городов ↗</a>
       </div>
       <TravelMap cities={cities} />
       <div class="world-views" role="group" aria-label="Показать поездки" hidden data-world-views data-pagefind-ignore>
@@ -74,8 +69,8 @@ const stories = (await getCollection("blog"))
           countryGroups.filter(
             (group) => !group.cities.some((city) => city.data.photo),
           ),
-        ].map((groups) => (
-          <div class="atlas-group">
+        ].map((groups, index) => (
+          <div class:list={["atlas-group", index === 0 ? "atlas-featured-group" : "atlas-index-group"]}>
             {groups.map((group) => (
               <section
                 class:list={[
@@ -127,18 +122,6 @@ const stories = (await getCollection("blog"))
         ))}
       </section>
       <TravelTimeline cities={cities} />
-      {favorites.length > 0 && (
-        <aside class="world-favorites">
-          <h2>Любимые места</h2>
-          <ul>
-            {favorites.map((city) => (
-              <li>
-                <a href={`/countries/${city.id}/`}>{city.data.title}</a>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
       {stories.length > 0 && (
         <section
           class="world-stories"
@@ -181,7 +164,7 @@ const stories = (await getCollection("blog"))
 </script>
 
 <style>
-  .world-views:not([hidden]) { display:flex; gap:20px; margin-top:22px; font:16px/1.4 'PT Sans',sans-serif; }
+  .world-views:not([hidden]) { display:flex; gap:20px; margin-top:22px; font:16px/1.4 var(--journal-ui-font),sans-serif; }
   .world-views button { cursor:pointer; padding:5px 0; color:var(--journal-muted); border-bottom:1px solid transparent; }
   .world-views button[aria-pressed="true"] { color:var(--journal-ink); border-bottom-color:var(--journal-accent); }
   .world-views button:hover { color:var(--journal-accent); }
@@ -193,9 +176,8 @@ const stories = (await getCollection("blog"))
   .world-summary {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 22px;
-    padding-block: 10px;
-    border-block: 1px solid var(--journal-rule);
+    gap: 5px 18px;
+    margin-top: -14px;
     color: var(--journal-muted);
     font-size: 14px;
   }
@@ -214,15 +196,25 @@ const stories = (await getCollection("blog"))
     gap: 28px 28px;
     align-items: start;
   }
+  .atlas-index-group {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--journal-rule);
+  }
   .atlas-group + .atlas-group {
     margin-top: 30px;
   }
   .atlas-country h2 {
     font:
-      700 30px/1.1 "PT Sans",
+      700 30px/1.1 var(--journal-ui-font),
       sans-serif;
     letter-spacing: -0.035em;
     margin-bottom: 12px;
+  }
+  .atlas-index-group .atlas-country h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
   }
   .atlas-photos {
     display: grid;
@@ -238,7 +230,7 @@ const stories = (await getCollection("blog"))
   }
   .world-photo-place h3 {
     font:
-      700 22px/1.15 "PT Sans",
+      700 22px/1.15 var(--journal-ui-font),
       sans-serif;
     margin-top: 7px;
     letter-spacing: -0.025em;
@@ -246,7 +238,7 @@ const stories = (await getCollection("blog"))
   .world-place-meta {
     color: var(--journal-muted);
     font:
-      13px/1.4 "PT Sans",
+      13px/1.4 var(--journal-ui-font),
       sans-serif;
     margin-top: 2px;
   }
@@ -255,7 +247,7 @@ const stories = (await getCollection("blog"))
     flex-wrap: wrap;
     gap: 3px 16px;
     font:
-      18px/1.55 "PT Sans",
+      18px/1.55 var(--journal-ui-font),
       sans-serif;
   }
   .atlas-city-list:not(:empty) {
@@ -268,23 +260,11 @@ const stories = (await getCollection("blog"))
   .world-page a:hover {
     color: var(--journal-accent);
   }
-  .world-favorites {
-    margin-top: 30px;
-    border-top: 1px solid var(--journal-rule);
-    padding-top: 16px;
-  }
-  .world-favorites h2,
   .world-stories > h2 {
     font-size: 22px;
     font-weight: 700;
     margin-bottom: 12px;
     letter-spacing: -0.025em;
-  }
-  .world-favorites ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px 22px;
-    font-size: 18px;
   }
   .world-stories {
     max-width: 850px;
@@ -293,12 +273,14 @@ const stories = (await getCollection("blog"))
     padding-top: 20px;
   }
   @media (min-width: 641px) and (max-width: 900px) {
-    .atlas-group {
+    .atlas-group, .atlas-index-group {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .atlas-featured-group { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .atlas-featured-group .atlas-country h2 { font-size: 24px; }
   }
   @media (max-width: 640px) {
-    .atlas-group {
+    .atlas-group, .atlas-index-group {
       grid-template-columns: 1fr;
       gap: 24px;
     }

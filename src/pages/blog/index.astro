@@ -12,7 +12,6 @@ const posts = data.reduce((acc: Record<string, CollectionEntry<"blog">[]>, post)
   return acc;
 }, {});
 const years = Object.keys(posts).sort((a, b) => Number(b) - Number(a));
-const tags = [...new Set(data.flatMap(post => post.data.tags || []))].sort((a, b) => a.localeCompare(b, "ru"));
 ---
 <Layout title={BLOG.TITLE} description={BLOG.DESCRIPTION}>
   <Container>
@@ -21,25 +20,28 @@ const tags = [...new Set(data.flatMap(post => post.data.tags || []))].sort((a, b
         <p class="eyebrow">Личный блог</p>
         <h1>Блог<span class="accent-dot">.</span></h1>
         <p class="journal-page-intro">Мысли, находки и истории из жизни.</p>
+        <nav class="blog-shortcuts" aria-label="Разделы блога">
+          <a href="/tags/">Темы</a>
+          <a href="/archive/">Архив</a>
+        </nav>
       </div>
-      <div class="journal-columns">
-        <div>
-          {years.map(year => <section aria-label={`Записи за ${year} год`} class="archive-year">
-            <div class="section-caption"><h2><a href={`/archive/${year}/`}>{year}</a></h2><span>Записей: {posts[year].length}</span></div>
-            {posts[year].map(post => <NotePreview post={post} flow />)}
-          </section>)}
-          {data.length === 0 && <p class="journal-page-intro">Первая запись появится здесь скоро.</p>}
-        </div>
-        <aside class="journal-aside tag-aside">
-          <h2 class="eyebrow">По темам</h2>
-          <div class="topic-links">
-            {tags.map(tag => <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}<span>{data.filter(post => post.data.tags?.includes(tag)).length}</span></a>)}
-          </div>
-          <a class="aside-action" href="/tags/">Все темы ↗</a>
-          <a class="aside-action" href="/archive/">Архив по годам ↗</a>
-          <a class="aside-action" href="/rss.xml">Подписаться по RSS ↗</a>
-        </aside>
+      <div class="blog-feed">
+        {years.map(year => <section aria-label={`Записи за ${year} год`} class="archive-year">
+          <div class="section-caption"><h2><a href={`/archive/${year}/`}>{year}</a></h2><span>Записей: {posts[year].length}</span></div>
+          {posts[year].map(post => <NotePreview post={post} flow />)}
+        </section>)}
+        {data.length === 0 && <p class="journal-page-intro">Первая запись появится здесь скоро.</p>}
       </div>
     </div>
   </Container>
 </Layout>
+
+<style>
+  .blog-shortcuts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font: 15px/1.5 var(--journal-ui-font), sans-serif; }
+  .blog-shortcuts a { color: var(--journal-muted); text-decoration-color: transparent; text-underline-offset: 3px; }
+  .blog-shortcuts a:hover { color: var(--journal-accent); text-decoration: underline; text-decoration-color: currentColor; }
+  .blog-feed { margin-top: 28px; }
+  @media (max-width: 640px) {
+    .blog-feed { margin-top: 22px; }
+  }
+</style>

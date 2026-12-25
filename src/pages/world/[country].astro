@@ -53,9 +53,9 @@ const favorites = cities.filter((c) => c.data.favorite || c.data.rating === 5);
       <div class="section-caption"><h2 id="favorites-heading">Избранные места</h2></div>
       <ul class="place-favorites">{favorites.map(city => <li><a href={`/countries/${city.id}/`}>{city.data.title}<span aria-hidden="true"> ↗</span></a></li>)}</ul>
     </section>}
-    <section class="place-section" aria-labelledby="cities-heading">
+    {cities.length > 0 && <section class="place-section" aria-labelledby="cities-heading">
       <div class="section-caption"><h2 id="cities-heading">Все города</h2></div>
       <ul class="place-city-list">{cities.map(city => <li><a href={`/countries/${city.id}/`}>{city.data.title}<span aria-hidden="true"> ↗</span></a></li>)}</ul>
-    </section>
+    </section>}
   </Container>
 </Layout>

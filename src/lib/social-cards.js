@@ -17,8 +17,8 @@ function loadResources(){
   resources ??= Promise.all([
     readFile(resolve(root,'public/android-chrome-192x192.png')),
     ...['latin','cyrillic','cyrillic-ext'].flatMap(subset=>[400,700].map(async weight=>({
-      name:`PT Sans ${subset}`,weight,style:'normal',
-      data:await readFile(require.resolve(`@fontsource/pt-sans/files/pt-sans-${subset}-${weight}-normal.woff`)),
+      name:`Inter ${subset}`,weight,style:'normal',
+      data:await readFile(require.resolve(`@fontsource/inter/files/inter-${subset}-${weight}-normal.woff2`)),
     }))),
   ]).then(([logo,...fonts])=>({logo:`data:image/png;base64,${logo.toString('base64')}`,fonts}));
   return resources;
@@ -70,7 +70,7 @@ export async function renderSocialCard({title,description='',photo}){
     element('div',{fontSize,fontWeight:700,lineHeight:1.08,letterSpacing:'-0.025em',lineClamp:4,overflow:'hidden',wordBreak:'break-word'},heading),
     ...(subtitle?[element('div',{color:muted,fontSize:25,lineHeight:1.3,marginTop:22,lineClamp:2,overflow:'hidden'},subtitle)]:[]),
   ]);
-  const tree=element('div',{...socialCardSize,position:'relative',display:'flex',fontFamily:'PT Sans cyrillic, PT Sans latin, PT Sans cyrillic-ext',backgroundColor:paper,color:ink},[
+  const tree=element('div',{...socialCardSize,position:'relative',display:'flex',fontFamily:'Inter cyrillic, Inter latin, Inter cyrillic-ext',backgroundColor:paper,color:ink},[
     header,
     element('div',{position:'absolute',left:64,top:117,width:1072,height:430,display:'flex',alignItems:'center',justifyContent:'space-between',gap:40},[
       copy,

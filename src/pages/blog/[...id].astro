@@ -36,6 +36,7 @@ const shareImage=`/og/blog/${post.id.split('/').map(encodeURIComponent).join('/'
     <div class="post-heading blog-post-heading" data-author-path={`src/content/blog/${post.id}/index.md`}>
       <a class="back-to-notes" href="/blog/">← Все записи</a>
       {post.data.format!=='note' && <h1>{post.data.title}</h1>}
+      {post.data.format!=='note' && post.data.excerpt && <p class="post-standfirst">{post.data.excerpt}</p>}
       {post.data.format==='link' && post.data.linkURL && /^https?:\/\//.test(post.data.linkURL) && <a class="post-source-link" href={post.data.linkURL} target="_blank" rel="noopener noreferrer">{new URL(post.data.linkURL).hostname} ↗</a>}
     </div>
     <article class="post-content blog-post-content">

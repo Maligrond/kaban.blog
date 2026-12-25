@@ -8,8 +8,9 @@ backend:
   squash_merges: true
   branch: main
 
-# Allow direct local editing when running npx decap-server
-local_backend: true
+# The local proxy starts with npm run dev and only listens on loopback.
+local_backend:
+  url: http://127.0.0.1:8081/api/v1
 
 # Saving drafts creates a branch; publishing merges it into main.
 publish_mode: editorial_workflow

@@ -7,7 +7,7 @@
     "start": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "cms": "npx decap-server",
+    "cms": "BIND_HOST=127.0.0.1 MODE=fs decap-server",
     "astro": "astro"
   },
   "dependencies": {
@@ -17,7 +17,7 @@
     "@astrojs/rss": "^4.0.10",
     "@astrojs/sitemap": "^3.2.1",
     "@fontsource/geist-mono": "^5.1.0",
-    "@fontsource/pt-sans": "^5.2.8",
+    "@fontsource/inter": "^6.0.0",
     "@pagefind/default-ui": "^1.5.0",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.3.8",
@@ -37,6 +37,7 @@
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.15",
     "@types/leaflet": "^1.9.21",
+    "decap-server": "3.11.5",
     "pagefind": "^1.2.0",
     "prettier": "^3.4.2",
     "prettier-plugin-astro": "^1.1.1",

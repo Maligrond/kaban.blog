@@ -5,13 +5,14 @@ import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import pagefind from "astro-pagefind";
+import localCMS from './src/integrations/local-cms.js';
 
 // https://astro.build/config
 export default defineConfig({
   site: "https://kaban.blog",
   devToolbar: { enabled: false },
   vite: { plugins: [tailwindcss()] },
-  integrations: [ sitemap({ filter: page => !page.endsWith("/author/") }), mdx(), pagefind({ indexConfig: {
+  integrations: [ localCMS(), sitemap({ filter: page => !page.endsWith("/author/") }), mdx(), pagefind({ indexConfig: {
     rootSelector: "#main-content",
     // Keep navigation, dates and ratings out of searchable text and excerpts.
     excludeSelectors: [

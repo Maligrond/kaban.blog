@@ -145,7 +145,7 @@ import "@pagefind/default-ui/css/ui.css";
     align-items: center;
     justify-content: space-between;
     font:
-      14px/1.4 "PT Sans",
+      14px/1.4 var(--journal-ui-font),
       sans-serif;
     color: var(--journal-muted);
     margin-bottom: 8px;
@@ -171,7 +171,7 @@ import "@pagefind/default-ui/css/ui.css";
     --pagefind-ui-scale: 1;
     --pagefind-ui-border-width: 1px;
     --pagefind-ui-border-radius: 0;
-    --pagefind-ui-font: "PT Sans", sans-serif;
+    --pagefind-ui-font: var(--journal-ui-font), sans-serif;
     --pagefind-ui-primary: var(--journal-accent);
     --pagefind-ui-text: var(--journal-ink);
     --pagefind-ui-background: var(--journal-paper);
@@ -252,8 +252,8 @@ import "@pagefind/default-ui/css/ui.css";
     min-width: 0;
     margin-top: 6px;
     font:
-      16px/1.5 Georgia,
-      serif;
+      16px/1.5 var(--journal-ui-font),
+      sans-serif;
     overflow-wrap: anywhere;
   }
   #search .pagefind-ui__button {

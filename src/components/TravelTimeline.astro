@@ -35,15 +35,15 @@ const groups = groupTripsByYear(cities);
   .travel-timeline { margin-top:26px; }
   .travel-year { display:grid; grid-template-columns:80px minmax(0,1fr); gap:20px; }
   .travel-year + .travel-year { margin-top:28px; }
-  .travel-year h2 { font:700 30px/1.1 'PT Sans',sans-serif; letter-spacing:-.035em; }
+  .travel-year h2 { font:700 30px/1.1 var(--journal-ui-font),sans-serif; letter-spacing:-.035em; }
   .travel-year h2.travel-undated { font-size:22px; }
-  .travel-year-hint { color:var(--journal-muted); font:14px/1.5 'PT Sans',sans-serif; margin-bottom:14px; }
+  .travel-year-hint { color:var(--journal-muted); font:14px/1.5 var(--journal-ui-font),sans-serif; margin-bottom:14px; }
   .travel-year-places { min-width:0; padding-left:22px; border-left:1px solid var(--journal-rule); }
   .travel-year-photos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
   .travel-year-photos img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; margin-bottom:7px; }
-  .travel-city-name { display:block; font:700 22px/1.15 'PT Sans',sans-serif; letter-spacing:-.025em; }
-  .travel-city-country { display:block; color:var(--journal-muted); font:13px/1.5 'PT Sans',sans-serif; margin-top:2px; }
-  .travel-year-cities { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 24px; font:18px/1.3 'PT Sans',sans-serif; }
+  .travel-city-name { display:block; font:700 22px/1.15 var(--journal-ui-font),sans-serif; letter-spacing:-.025em; }
+  .travel-city-country { display:block; color:var(--journal-muted); font:13px/1.5 var(--journal-ui-font),sans-serif; margin-top:2px; }
+  .travel-year-cities { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 24px; font:18px/1.3 var(--journal-ui-font),sans-serif; }
   .travel-year-photos + .travel-year-cities { margin-top:20px; }
   a:hover { color:var(--journal-accent); }
   .travel-year-cities a:hover { text-decoration:underline; text-underline-offset:3px; }

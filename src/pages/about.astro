@@ -43,7 +43,6 @@ import { SOCIALS, SITE } from "@consts";
           </a>
         ))}
         {SITE.EMAIL && <a href={`mailto:${SITE.EMAIL}`}>Написать письмо</a>}
-        <a href="/rss.xml">Читать по RSS ↗</a>
       </div>
       <nav class="about-shelves" aria-label="Личные подборки">
         <p>Ещё у меня есть</p>
@@ -66,7 +65,7 @@ import { SOCIALS, SITE } from "@consts";
     display: flex;
     align-items: center;
     gap: 25px;
-    margin: 6px 0 24px;
+    margin: 6px 0 28px;
   }
   .about-intro img {
     width: 110px;
@@ -76,7 +75,7 @@ import { SOCIALS, SITE } from "@consts";
   }
   .about-intro h1 {
     font:
-      700 clamp(30px, 4vw, 46px)/1.08 "PT Sans",
+      700 clamp(32px, 4vw, 48px)/1.08 var(--journal-ui-font),
       sans-serif;
     letter-spacing: -0.04em;
   }
@@ -84,16 +83,14 @@ import { SOCIALS, SITE } from "@consts";
     margin-top: 8px;
     color: var(--journal-muted);
     font:
-      17px/1.5 "PT Sans",
+      18px/1.5 var(--journal-ui-font),
       sans-serif;
   }
   .about-text {
-    font:
-      22px/1.55 Georgia,
-      serif;
+    font: 20px/1.62 var(--journal-reading-font);
   }
   .about-text p + p {
-    margin-top: 16px;
+    margin-top: 18px;
   }
   .about-text a {
     color: var(--journal-accent);
@@ -107,7 +104,7 @@ import { SOCIALS, SITE } from "@consts";
     gap: 6px 18px;
     margin-top: 22px;
     font:
-      16px/1.5 "PT Sans",
+      16px/1.5 var(--journal-ui-font),
       sans-serif;
   }
   .about-contact span {
@@ -118,7 +115,7 @@ import { SOCIALS, SITE } from "@consts";
     color: var(--journal-accent);
   }
   .about-shelves {
-    margin-top: 30px;
+    margin-top: 34px;
     padding-top: 18px;
     border-top: 1px solid var(--journal-rule);
   }
@@ -146,7 +143,8 @@ import { SOCIALS, SITE } from "@consts";
       font-size: 30px;
     }
     .about-text {
-      font-size: 20px;
+      font-size: 18px;
+      line-height: 1.62;
     }
   }
 </style>

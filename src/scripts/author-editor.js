@@ -1,6 +1,6 @@
 import {postFormats,postTitle,postLink} from '../lib/post-formats.js';
 import {relatedPostsFor} from '../lib/related-posts.js';
-import '../styles/related-posts.css';
+import relatedPostsCSS from '../styles/related-posts.css?inline';
 import {entryPath, shelfNames, shelfValues, shelfStatuses, shelfStatusLabel} from './author-entries.js';
 import {publicationAddress, checkPublicationPhoto} from './author-preflight.js';
 import {preparePhoto, validatePhoto} from './author-image-upload.js';
@@ -13,7 +13,8 @@ import { renderPostPreview } from '../lib/post-preview.js';
 import DOMPurify from 'dompurify';
 import NetlifyAuth from 'netlify-auth-providers';
 import { AuthorAPI, sessionKey, isLocal, validPath, entryCollection, entrySlug } from './author-api.js';
-import '../styles/author.css';
+import authorCSS from '../styles/author.css?inline';
+import {ensureAuthorStyles} from '../lib/author-styles.js';
 import { draftStorage } from './author-drafts.js';
 import { layoutPreviewPhotos, initializeGalleries } from './photo-layout.js';
 import { enhancePost } from './post-enhancements.js';
@@ -22,6 +23,7 @@ let api;
 let activeEditor;
 let pending = false;
 let flushRecovery;
+const applyAuthorStyles=()=>ensureAuthorStyles(document,authorCSS+'\n'+relatedPostsCSS);
 const create = (tag, attrs = {}, text = '') => {
   const element = document.createElement(tag);
   Object.entries(attrs).forEach(([key,value]) => element.setAttribute(key, value));
@@ -57,6 +59,7 @@ export async function activateAuthor() {
   try {
     api = new AuthorAPI(session);
     await api.verify();
+    applyAuthorStyles();
     if (document.querySelector('.author-tools')) return;
     const main = document.querySelector('main');
     if (!main) return;
@@ -92,6 +95,7 @@ export async function activateAuthor() {
   } finally { pending = false; }
 }
 export function initializeAuthorLogin() {
+  applyAuthorStyles();
   const status = document.querySelector('#author-login-status');
   const login = async session => {
     try {
@@ -205,6 +209,34 @@ async function openEditor(path, collection = path ? entryCollection(path) : 'blo
     if(isShelf)editor.classList.add('author-shelf-editor');
     const meta = create('div',{class:'author-meta-fields'});
     const tags = field('Теги через запятую','tags',(doc.get('tags')?.toJSON?.() || []).join(', '));
+    const tagField=tags.parentElement;
+    const tagControl=create('div',{class:'author-tag-control'});
+    const tagList=create('div',{class:'author-tag-chips','aria-label':'Выбранные теги'});
+    const tagEntry=create('input',{type:'text',class:'author-tag-entry',placeholder:'Добавить тег','aria-label':'Добавить тег'});
+    tags.type='hidden';tagControl.append(tagList,tagEntry);tagField.append(tagControl);
+    function renderTagChips() {
+      const values=tags.value.split(',').map(tag=>tag.trim()).filter(Boolean);
+      tags.value=values.join(', ');tagList.replaceChildren();
+      values.forEach((value,index)=>{
+        const chip=create('span',{class:'author-tag-chip'});chip.append(create('span',{},value));
+        const remove=button('×',()=>{
+          const next=tags.value.split(',').map(tag=>tag.trim()).filter(Boolean);next.splice(index,1);
+          tags.value=next.join(', ');renderTagChips();tags.dispatchEvent(new Event('input',{bubbles:true}));tagEntry.focus();
+        });
+        remove.className='author-tag-remove';remove.setAttribute('aria-label',`Убрать тег ${value}`);chip.append(remove);tagList.append(chip);
+      });
+    }
+    function addTagEntry() {
+      const additions=tagEntry.value.split(',').map(tag=>tag.trim()).filter(Boolean);if(!additions.length)return;
+      const current=tags.value.split(',').map(tag=>tag.trim()).filter(Boolean);
+      tags.value=[...current,...additions.filter(tag=>!current.includes(tag))].join(', ');
+      tagEntry.value='';renderTagChips();tags.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    tagEntry.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===','){event.preventDefault();addTagEntry();}
+      else if(event.key==='Backspace'&&!tagEntry.value){const values=tags.value.split(',').map(tag=>tag.trim()).filter(Boolean);values.pop();tags.value=values.join(',');renderTagChips();tags.dispatchEvent(new Event('input',{bubbles:true}));}
+    });
+    tagEntry.addEventListener('blur',addTagEntry);renderTagChips();
     const date = field(isPage ? 'Дата обновления' : 'Дата','date',dateValue(doc.get(isPage ? 'updated' : 'date')),'input','date'); date.required=true;
     const excerpt=field('Вступление для ленты','excerpt',doc.get('excerpt') || '', 'textarea');excerpt.rows=2;
     if(isPage || isShelf)excerpt.parentElement.hidden=true;
@@ -402,6 +434,28 @@ async function openEditor(path, collection = path ? entryCollection(path) : 'blo
       }).catch(()=>null));
       return draftPhotoCache.get(photoKey);
     }
+    const photoShelf=create('section',{class:'author-photo-shelf',hidden:'','aria-label':'Фотографии записи'});
+    text.parentElement.append(photoShelf);
+    function refreshPhotoShelf() {
+      const photos=markdownPhotos(text.value);
+      photoShelf.replaceChildren();
+      photoShelf.hidden=!photos.length;
+      if(!photos.length)return;
+      const heading=create('div',{class:'author-photo-shelf-heading'});
+      heading.append(create('span',{},'Фотографии записи'),create('small',{},String(photos.length)));
+      const strip=create('div',{class:'author-photo-strip'});
+      photoShelf.append(heading,strip);
+      photos.forEach((photo,index)=>{
+        const selected=hasCover && sameCoverSource(photo.src,coverChoice.src);
+        const item=create(hasCover?'button':'div',hasCover?{type:'button',class:'author-photo-tile'+(selected?' is-cover':''),'aria-label':`${selected?'Обложка':'Сделать обложкой'}: ${photo.alt || `Фотография ${index+1}`}`,'aria-pressed':String(selected)}:{class:'author-photo-tile'});
+        if(hasCover)item.addEventListener('click',()=>selectCover(photo));
+        const image=create('img',{alt:'',loading:'lazy'});
+        item.append(image);
+        if(selected)item.append(create('span',{class:'author-photo-cover-mark','aria-hidden':'true'},'★'));
+        strip.append(item);
+        coverURL(photo.src).then(url=>{if(item.isConnected && url)image.src=url;}).catch(()=>{});
+      });
+    }
     const coverPanel=create('div',{class:'author-cover-panel'});
     function refreshCoverPanel() {
       if(!hasCover)return;
@@ -437,6 +491,7 @@ async function openEditor(path, collection = path ? entryCollection(path) : 'blo
       if(coverChoice.src && !coverHistory.some(item=>sameCoverSource(item.src,coverChoice.src)))coverHistory.push({...coverChoice});
       coverChoice={src:photo.src,alt:photo.alt || '',changed:true};
       editor.dataset.dirty='true';persistRecovery();refreshCoverPanel();
+      refreshPhotoShelf();
       if(!preview.hidden)refreshPreview();
       status.textContent=photo.src?(collection==='countries'?'Главное фото города выбрано. Сохрани изменения.':'Обложка выбрана. Сохрани изменения.'):'Обложка убрана. Сохрани изменения.';
       previewSaveStatus.textContent=status.textContent;
@@ -479,6 +534,7 @@ async function openEditor(path, collection = path ? entryCollection(path) : 'blo
       dialog.addEventListener('close',()=>dialog.remove(),{once:true});editor.append(dialog);dialog.showModal();
     }
     if(hasCover){settings.before(coverPanel);refreshCoverPanel();}
+    refreshPhotoShelf();
     function refreshPreview() {
       previewTitle.textContent=title.value.trim() || 'Без заголовка';
       previewTitle.hidden=formatField?.value==='note';
@@ -636,7 +692,7 @@ async function openEditor(path, collection = path ? entryCollection(path) : 'blo
     const previewSaveStatus=create('p',{class:'author-status',role:'status'});
     previewToolbar.append(previewReturn,editPhotos,create('span',{class:'author-identity'},'Предпросмотр · виден только тебе'),button('Закрыть',close),previewSaveStatus);
     editor.append(previewToolbar);
-    form.addEventListener('input',()=>{description.placeholder=postSummary(text.value) || 'Заполнится по первому абзацу';editor.dataset.dirty='true'; clearTimeout(autosaveTimer); autosaveTimer=setTimeout(persistRecovery,400); if(!preview.hidden)refreshPreview();});
+    form.addEventListener('input',()=>{description.placeholder=postSummary(text.value) || 'Заполнится по первому абзацу';editor.dataset.dirty='true'; clearTimeout(autosaveTimer); autosaveTimer=setTimeout(persistRecovery,400);refreshPhotoShelf();if(!preview.hidden)refreshPreview();});
     title.addEventListener('input',()=>{if(!path && !slug.dataset.manual)slug.value=slugify(title.value);});
     slug.addEventListener('input',()=>{if(slug.value.trim())slug.dataset.manual='true';else {delete slug.dataset.manual;slug.value=slugify(title.value);}});
     function photoDetails(additions, editing = false) {
@@ -875,6 +931,7 @@ async function openEditor(path, collection = path ? entryCollection(path) : 'blo
       notice.append(create('p',{},cachedDraft.sha !== snapshot.sha ? 'Есть несохранённая копия. Запись изменилась после её создания — восстановление заменит текст в редакторе.' : 'Есть несохранённая копия этой записи в браузере.'));
       notice.append(button('Восстановить',()=>{
         [title,text,tags,date,excerpt,description,slug,...(formatField?[formatField,linkField]:[]),...Object.values(shelfFields)].forEach(input=>{if(input!==slug || !path){if(input.type==='checkbox')input.checked=cachedDraft.fields[input.name] ?? input.checked;else input.value=cachedDraft.fields[input.name] ?? input.value;}});
+        renderTagChips();
         if(!path && cachedDraft.manualSlug)slug.dataset.manual='true';
         if(hasCover && cachedDraft.cover)coverChoice=cachedDraft.cover;
         for(const asset of cachedDraft.assets || []) {
