@@ -21,7 +21,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 const bodyPhotos = markdownPhotos(post.body || "").flatMap(photo => {
   const key = decodeURIComponent(new URL(photo.src, `https://asset.invalid/src/content/blog/${post.id}/`).pathname);
   const image = images[key]?.default;
-  return image ? [{ image, alt: photo.alt }] : [];
+  return image ? [{ image, alt: photo.alt, caption: photo.caption }] : [];
 });
 const cover = post.data.cover
   ? { image: post.data.cover, alt: post.data.coverAlt || "" }
@@ -31,19 +31,27 @@ const companion = cover && cover.image.width < cover.image.height
   ? bodyPhotos.find(photo => photo.image.src !== cover.image.src && photo.image.width < photo.image.height)
   : undefined;
 const photos = post.data.coverDisabled || format === "note" ? []
-  : [cover, companion].filter((photo): photo is { image: ImageMetadata; alt: string } => Boolean(photo));
+  : [cover, companion].filter((photo): photo is { image: ImageMetadata; alt: string; caption?: string } => Boolean(photo));
 const photoWidth = photos.reduce((width, photo) => width + photo.image.width / photo.image.height * 440, 0)
   + Math.max(0, photos.length - 1) * 12;
 ---
 
-<section id={`feed-${post.id}`} class="home-post" aria-label={post.data.title}>
-  {format !== "note" && (
-    <h2><a href={destination} target={format === "link" ? "_blank" : undefined}
-      rel={format === "link" ? "noopener noreferrer" : undefined}>
-      {post.data.title}{format === "link" && " ↗"}
-    </a></h2>
-  )}
-  {summary && <p class="home-summary">{summary}</p>}
+<section id={`feed-${post.id}`} class:list={["home-post", { "home-post-with-photos": photos.length > 0 }]} aria-label={post.data.title}>
+  <div class="home-copy">
+    {format !== "note" && (
+      <h2><a href={destination} target={format === "link" ? "_blank" : undefined}
+        rel={format === "link" ? "noopener noreferrer" : undefined}>
+        {post.data.title}{format === "link" && " ↗"}
+      </a></h2>
+    )}
+    {summary && <p class="home-summary">{summary}</p>}
+    <div class="home-date">
+      <a href={href} aria-label={`Открыть запись «${post.data.title}» по дате`}>
+        <FormattedDate date={post.data.date} compact />
+      </a>
+      {(post.data.tags || []).map(tag => <a class="home-tag" href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>)}
+    </div>
+  </div>
   {photos.length > 0 && (
     <a class="home-photos" href={href} style={`--media-width: ${Math.min(850, photoWidth)}px`}
       aria-label={`Открыть запись «${post.data.title}»`} tabindex="-1">
@@ -51,32 +59,32 @@ const photoWidth = photos.reduce((width, photo) => width + photo.image.width / p
         <Image src={photo.image} alt={photo.alt}
           widths={[320, 640, 850]} sizes="(max-width: 640px) calc(100vw - 40px), 650px"
           loading="lazy" />
+        {photo.caption && <small>{photo.caption}</small>}
       </span>)}
     </a>
   )}
-  <div class="home-date">
-    <a href={href} aria-label={`Открыть запись «${post.data.title}» по дате`}>
-      <FormattedDate date={post.data.date} compact />
-    </a>
-    {(post.data.tags || []).map(tag => <a class="home-tag" href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>)}
-  </div>
 </section>
 
 <style>
-  .home-post { padding: 0 0 32px; }
-  .home-post + .home-post { padding-top: 8px; }
-  h2 { font: 700 clamp(27px, 3vw, 34px)/1.13 var(--journal-ui-font), sans-serif; letter-spacing: -.03em; text-wrap: balance; }
+  .home-post { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 26px 0 28px; }
+  .home-post-with-photos { grid-template-columns: minmax(0, 1.1fr) minmax(240px, .9fr); gap: 24px clamp(24px, 4vw, 48px); align-items: start; }
+  .letter-label + .home-post { padding-top: 0; }
+  .home-post + .home-post { border-top: 1px solid var(--journal-rule); }
+  .home-copy { max-width: 660px; min-width: 0; }
+  h2 { font: 700 clamp(26px, 2.8vw, 34px)/1.12 var(--journal-ui-font), sans-serif; letter-spacing: -.03em; text-wrap: balance; }
   h2 a:hover { color: var(--journal-accent); }
-  .home-summary { max-width: 70ch; margin: 10px 0 0; font: 19px/1.5 var(--journal-reading-font); overflow-wrap: anywhere; color: var(--journal-ink); }
-  .home-photos { display: flex; align-items: flex-start; gap: 12px; width: min(100%, var(--media-width)); margin-top: 16px; }
-  .home-photos span { min-width: 0; }
+  .home-summary { max-width: 42ch; margin: 10px 0 0; font: 19px/1.5 var(--journal-reading-font); overflow-wrap: anywhere; color: var(--journal-ink); }
+  .home-photos { display: flex; align-items: flex-start; gap: 10px; width: min(100%, var(--media-width)); margin: 2px 0 0; }
+  .home-photos span { display: block; min-width: 0; }
   .home-photos img { display: block; width: 100%; height: auto; }
-  .home-date { display: flex; flex-wrap: wrap; gap: 5px 13px; margin-top: 10px; font: 14px/1.5 var(--journal-ui-font), sans-serif; color: var(--journal-muted); }
+  .home-photos small { display: block; margin-top: 6px; color: var(--journal-muted); font: 12px/1.4 var(--journal-ui-font), sans-serif; }
+  .home-date { display: flex; flex-wrap: wrap; gap: 5px 13px; margin-top: 12px; font: 14px/1.5 var(--journal-ui-font), sans-serif; color: var(--journal-muted); }
   .home-date a { color: var(--journal-muted); text-decoration-color: transparent; text-underline-offset: 3px; }
   .home-date a:hover { color: var(--journal-accent); text-decoration: underline; text-decoration-color: currentColor; }
-  @media (max-width: 640px) {
-    .home-post { padding-bottom: 28px; }
+  @media (max-width: 760px) {
+    .home-post, .home-post-with-photos { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px 0 24px; }
+    .letter-label + .home-post { padding-top: 0; }
     .home-summary { font-size: 18px; }
-    .home-photos { gap: 8px; }
+    .home-photos { gap: 8px; width: min(100%, var(--media-width)); }
   }
 </style>

@@ -451,13 +451,13 @@ button:disabled { cursor: default; }
 }
 
 /* Plain reading layout inspired by Egeya: one column and quiet metadata. */
-.blog-post-heading { max-width: var(--journal-page-width); margin-bottom: 22px; }
+.blog-post-heading { max-width: var(--journal-reading-width); margin-bottom: 22px; }
 .blog-post-heading .back-to-notes { font-size: 14px; color: var(--journal-muted); }
 .blog-post-heading .back-to-notes:hover { color: var(--journal-accent); }
 .blog-post-heading h1 { font-size: clamp(34px, 3.6vw, 46px); font-weight: 700; line-height: 1.08; letter-spacing: -.04em; text-wrap: pretty; }
 .blog-post-heading .post-standfirst { max-width: 68ch; margin: 12px 0 0; color: var(--journal-muted); font: 21px/1.48 var(--journal-reading-font); text-wrap: pretty; }
 .blog-post-heading .note-meta { margin-top: 6px; font-size: 13px; }
-article.blog-post-content { max-width: var(--journal-page-width); font-family: var(--journal-reading-font); font-size: 21px; line-height: 1.58; }
+article.blog-post-content { max-width: var(--journal-reading-width); font-family: var(--journal-reading-font); font-size: 21px; line-height: 1.58; }
 .blog-post-content .post-photo-content :is(p, ul, ol, blockquote) { margin-block: 0 18px; }
 .blog-post-content .post-photo-content li { margin-block: 4px; }
 .blog-post-content .post-photo-content :is(h2, h3, h4) { margin-block: 34px 12px; font-weight: 700; letter-spacing: -.025em; }

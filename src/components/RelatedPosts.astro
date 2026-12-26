@@ -28,7 +28,7 @@ function thumbnail(post: CollectionEntry<"blog">) {
 ---
 {relatedPosts.length > 0 && <section class="further-posts post-extras not-prose" aria-labelledby="related-heading">
   <h2 id="related-heading">Дальше</h2>
-  <ul class:list={["further-grid", { "further-grid-few": relatedPosts.length <= 2 }]}>
+  <ul class:list={["further-grid", { "further-grid-few": relatedPosts.length <= 2, "further-grid-single": relatedPosts.length === 1 }]}>
     {relatedPosts.map((post, index) => {
       const photo = thumbnail(post);
       const description = post.data.excerpt || post.data.description;

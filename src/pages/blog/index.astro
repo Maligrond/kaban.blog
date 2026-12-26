@@ -28,7 +28,9 @@ const years = Object.keys(posts).sort((a, b) => Number(b) - Number(a));
       <div class="blog-feed">
         {years.map(year => <section aria-label={`Записи за ${year} год`} class="archive-year">
           <div class="section-caption"><h2><a href={`/archive/${year}/`}>{year}</a></h2><span>Записей: {posts[year].length}</span></div>
-          {posts[year].map(post => <NotePreview post={post} flow />)}
+          <div class="archive-year-feed">
+            {posts[year].map(post => <NotePreview post={post} flow />)}
+          </div>
         </section>)}
         {data.length === 0 && <p class="journal-page-intro">Первая запись появится здесь скоро.</p>}
       </div>
@@ -40,8 +42,20 @@ const years = Object.keys(posts).sort((a, b) => Number(b) - Number(a));
   .blog-shortcuts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font: 15px/1.5 var(--journal-ui-font), sans-serif; }
   .blog-shortcuts a { color: var(--journal-muted); text-decoration-color: transparent; text-underline-offset: 3px; }
   .blog-shortcuts a:hover { color: var(--journal-accent); text-decoration: underline; text-decoration-color: currentColor; }
-  .blog-feed { margin-top: 28px; }
+  .blog-feed { margin-top: 30px; }
+  .archive-year { display: grid; grid-template-columns: 94px minmax(0, 1fr); align-items: start; gap: 18px 34px; }
+  .archive-year + .archive-year { margin-top: 34px; padding-top: 30px; border-top: 1px solid var(--journal-rule); }
+  .archive-year > .section-caption { display: block; padding: 5px 0 0; border: 0; }
+  .archive-year > .section-caption h2 { font-size: 28px; line-height: 1.1; }
+  .archive-year > .section-caption span { display: block; margin-top: 6px; color: var(--journal-muted); font-size: 13px; }
+  .archive-year-feed { min-width: 0; }
+  .archive-year-feed > :first-child { padding-top: 0; }
   @media (max-width: 640px) {
     .blog-feed { margin-top: 22px; }
+    .archive-year { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .archive-year + .archive-year { margin-top: 28px; padding-top: 24px; }
+    .archive-year > .section-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding-top: 0; }
+    .archive-year > .section-caption h2 { font-size: 22px; }
+    .archive-year > .section-caption span { margin-top: 0; }
   }
 </style>
