@@ -23,15 +23,20 @@ const bodyPhotos = markdownPhotos(post.body || "").flatMap(photo => {
   const image = images[key]?.default;
   return image ? [{ image, alt: photo.alt, caption: photo.caption }] : [];
 });
-const cover = post.data.cover
-  ? { image: post.data.cover, alt: post.data.coverAlt || "" }
+type HomePhoto = { image: ImageMetadata; alt: string; caption?: string };
+const cover: HomePhoto | undefined = post.data.cover
+  ? {
+      image: post.data.cover,
+      alt: post.data.coverAlt || "",
+      caption: bodyPhotos.find(photo => photo.image.src === post.data.cover?.src)?.caption,
+    }
   : bodyPhotos[0];
 // Two vertical images fit comfortably together without cropping either one.
-const companion = cover && cover.image.width < cover.image.height
+const companion: HomePhoto | undefined = cover && cover.image.width < cover.image.height
   ? bodyPhotos.find(photo => photo.image.src !== cover.image.src && photo.image.width < photo.image.height)
   : undefined;
 const photos = post.data.coverDisabled || format === "note" ? []
-  : [cover, companion].filter((photo): photo is { image: ImageMetadata; alt: string; caption?: string } => Boolean(photo));
+  : [cover, companion].filter((photo): photo is HomePhoto => Boolean(photo));
 const photoWidth = photos.reduce((width, photo) => width + photo.image.width / photo.image.height * 440, 0)
   + Math.max(0, photos.length - 1) * 12;
 ---
