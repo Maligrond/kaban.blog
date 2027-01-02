@@ -26,15 +26,24 @@ import { SOCIALS, SITE } from "@consts";
       </div>
       <div class="about-text">
         <p>
-          Здесь пишу о жизни и поездках, сохраняю места, книги и игры, к которым
-          хочется вернуться.
+          Я много переезжал. Жил в Польше, Канаде, США и Германии. Потом нашёл
+          Рапалло и пока остановился на нём. Почему именно Италия — написал{" "}
+          <a href="/blog/italy/">здесь</a>.
         </p>
         <p>
-          В <a href="/world/">«Мире»</a> — города, где я побывал. На странице{" "}
-          <a href="/now/">«Сейчас»</a> — чем я занят. Остальное складывается в{" "}
+          Сюда складываю записи о жизни и поездках, города, книги и игры.
+          Иногда делаю что-то сам, например тренажёр итальянского.
+        </p>
+        <p>
+          Ничего особенного. Просто чтобы не потерялось. Города — в{" "}
+          <a href="/world/">«Мире»</a>, чем занят сейчас — на странице{" "}
+          <a href="/now/">«Сейчас»</a>, остальное — в{" "}
           <a href="/blog/">блоге</a>.
         </p>
       </div>
+      <p class="about-route" aria-label="Где я жил: Польша, Канада, США, Германия, Рапалло">
+        Польша <span aria-hidden="true">→</span> Канада <span aria-hidden="true">→</span> США <span aria-hidden="true">→</span> Германия <span aria-hidden="true">→</span> <strong>Рапалло</strong>
+      </p>
       <div class="about-contact">
         <span>На связи:</span>
         {SOCIALS.map((social) => (
@@ -52,6 +61,7 @@ import { SOCIALS, SITE } from "@consts";
           <a href="/about/movies/">Фильмы</a>
           <a href="/about/music/">Музыка</a>
           <a href="/bookmarks/">Закладки</a>
+          <a href="/stats/">Цифры</a>
         </div>
       </nav>
     </div>
@@ -98,6 +108,15 @@ import { SOCIALS, SITE } from "@consts";
     text-decoration-color: var(--journal-rule);
     text-underline-offset: 4px;
   }
+  .about-route {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--journal-rule);
+    font: 19px/1.6 var(--journal-ui-font), sans-serif;
+    color: var(--journal-muted);
+  }
+  .about-route span { color: var(--journal-accent); margin-inline: 4px; }
+  .about-route strong { color: var(--journal-ink); }
   .about-contact {
     display: flex;
     flex-wrap: wrap;

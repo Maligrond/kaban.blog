@@ -1,0 +1,90 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import { getCollection } from "astro:content";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.date.valueOf() - b.data.date.valueOf(),
+);
+const cities = await getCollection("countries", ({ data }) => !data.draft);
+const books = await getCollection("books", ({ data }) => !data.draft);
+const games = await getCollection("games", ({ data }) => !data.draft);
+const movies = await getCollection("movies", ({ data }) => !data.draft);
+const bookmarks = await getCollection("bookmarkItems");
+
+const articles = posts.filter((post) => post.data.format === "article").length;
+const notes = posts.filter((post) => post.data.format === "note").length;
+const words = posts.reduce(
+  (sum, post) => sum + (post.body || "").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").split(/\s+/).filter(Boolean).length,
+  0,
+);
+const countries = new Set(cities.map((city) => city.data.country)).size;
+const favorites = cities.filter((city) => city.data.favorite).length;
+const tags = new Set(posts.flatMap((post) => post.data.tags || [])).size;
+const avg = (items: { data: { rating: number } }[]) =>
+  items.length ? (items.reduce((sum, item) => sum + item.data.rating, 0) / items.length).toFixed(1).replace(".", ",") : "—";
+const firstPost = posts[0];
+const dateFmt = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+
+const groups = [
+  {
+    title: "Блог",
+    rows: [
+      ["Записей", String(posts.length)],
+      ["Из них статей", String(articles)],
+      ["Заметок", String(notes)],
+      ["Слов написано", words.toLocaleString("ru-RU")],
+      ["Тем", String(tags)],
+      ["Первая запись", firstPost ? dateFmt.format(firstPost.data.date) : "—"],
+    ],
+  },
+  {
+    title: "Мир",
+    rows: [
+      ["Городов", String(cities.length)],
+      ["Стран", String(countries)],
+      ["Любимых городов", String(favorites)],
+      ["Средняя оценка города", `${avg(cities)} из 5`],
+    ],
+  },
+  {
+    title: "Полки",
+    rows: [
+      ["Книг", `${books.length}, средняя оценка ${avg(books)}`],
+      ["Игр", `${games.length}, средняя оценка ${avg(games)}`],
+      ["Фильмов", `${movies.length}, средняя оценка ${avg(movies)}`],
+      ["Закладок", String(bookmarks.length)],
+    ],
+  },
+];
+---
+
+<Layout title="Цифры" description="Сайт в цифрах: записи, города, книги, игры и фильмы">
+  <Container>
+    <div class="journal-page-heading">
+      <a href="/about/" class="back-to-notes">← Обо мне</a>
+      <h1>Цифры<span class="accent-dot">.</span></h1>
+      <p class="journal-page-intro">Этот сайт в цифрах. Считается само при каждой публикации, руками ничего не обновляю.</p>
+    </div>
+    <div class="stats-groups">
+      {groups.map((group) => (
+        <section aria-label={group.title}>
+          <h2>{group.title}</h2>
+          <dl>
+            {group.rows.map(([label, value]) => (
+              <div><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
+  </Container>
+</Layout>
+<style>
+  .stats-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 36px 56px; max-width: var(--journal-page-width); }
+  .stats-groups h2 { font: 700 20px/1.3 var(--journal-ui-font), sans-serif; margin-bottom: 10px; }
+  .stats-groups dl { margin: 0; font: 16px/1.5 var(--journal-ui-font), sans-serif; }
+  .stats-groups dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 0; border-bottom: 1px solid var(--journal-rule); }
+  .stats-groups dt { color: var(--journal-muted); }
+  .stats-groups dd { margin: 0; font-weight: 600; text-align: right; white-space: nowrap; }
+</style>

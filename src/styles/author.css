@@ -25,7 +25,7 @@
 .author-login { max-width: 580px; }
 .author-login h1 { font-size: 38px; margin-bottom: 12px; }
 .author-login > p { margin-block: 16px; }
-.author-login button { margin-right: 16px; }
+.author-login button { margin-right: 16px; white-space: nowrap; }
 .author-login .author-login-note { max-width: 440px; color: var(--journal-muted); font: 14px/1.5 var(--journal-ui-font), sans-serif; }
 .author-editor [hidden], .author-login [hidden], .author-format-bar[hidden] { display: none; }
 @media (max-width: 640px) { .author-meta-fields { grid-template-columns: 1fr; } .author-editor-top { align-items: flex-start; gap: 6px; } .author-field-body textarea { font-size: 18px; } .author-editor-actions { gap: 6px 14px; } }

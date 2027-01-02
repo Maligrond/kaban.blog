@@ -61,6 +61,14 @@ const { title, description, image = "/og/site.jpg", imageAlt = title, imageWidth
 <!-- PageFind -->
 <link rel="alternate" type="application/rss+xml" title="Блог Кабана" href="/rss.xml" />
 
+<script type="application/ld+json" set:html={JSON.stringify(
+  Astro.url.pathname === "/"
+    ? { "@context": "https://schema.org", "@type": "WebSite", name: "Блог Кабана", url: "https://kaban.blog/", inLanguage: "ru", author: { "@type": "Person", name: "Кабан" } }
+    : type === "article"
+      ? { "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, url: canonicalURL.href, image: new URL(image, canonicalURL).href, inLanguage: "ru", author: { "@type": "Person", name: "Кабан", url: "https://kaban.blog/about/" }, publisher: { "@type": "Person", name: "Кабан" } }
+      : { "@context": "https://schema.org", "@type": "WebPage", name: title, description, url: canonicalURL.href, inLanguage: "ru", isPartOf: { "@type": "WebSite", name: "Блог Кабана", url: "https://kaban.blog/" } },
+)} />
+
 {!disableTransitions && <ClientRouter />}
 
 <script is:inline>

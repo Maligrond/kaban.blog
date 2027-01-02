@@ -2,7 +2,7 @@ import type { Metadata, Site, Socials } from "@types";
 
 export const SITE: Site = {
   TITLE: "Блог Кабана",
-  DESCRIPTION: "О моей жизни и опыте.",
+  DESCRIPTION: "Личный блог Кабана: жизнь между Германией и Италией, поездки, книги, игры и фильмы.",
   EMAIL: "",
   NUM_POSTS_ON_HOMEPAGE: 5,
   NUM_PROJECTS_ON_HOMEPAGE: 3,
@@ -10,12 +10,12 @@ export const SITE: Site = {
 
 export const HOME: Metadata = {
   TITLE: "Главная",
-  DESCRIPTION: "Блог Кабана.",
+  DESCRIPTION: "Личный блог Кабана: жизнь между Германией и Италией, поездки по городам мира, книги, игры и фильмы.",
 };
 
 export const BLOG: Metadata = {
   TITLE: "Блог",
-  DESCRIPTION: "Блог Кабана.",
+  DESCRIPTION: "Статьи и короткие заметки Кабана о жизни, Италии, языках и поездках.",
 };
 
 export const PROJECTS: Metadata = {

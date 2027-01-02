@@ -547,3 +547,13 @@ article.blog-post-content { max-width: var(--journal-reading-width); font-family
 
 .footer-content {flex-wrap:wrap;}
 @media(max-width:360px){.site-nav {gap:10px;}.site-nav nav {gap:10px;font-size:13px;}.site-name {font-size:18px;}.site-name img {width:22px;height:22px;margin-right:4px;}}
+
+/* Character details: one terracotta accent everywhere it matters. */
+::selection { background: color-mix(in srgb, var(--journal-accent) 24%, transparent); }
+.post-content blockquote { border-left: 3px solid var(--journal-accent); padding-left: 18px; margin-left: 0; font-style: normal; color: var(--journal-ink); }
+.post-content figcaption, .post-content img + em { display: block; margin-top: 8px; color: var(--journal-muted); font: 14px/1.5 var(--journal-ui-font), sans-serif; font-style: normal; }
+.post-content hr { border: 0; text-align: center; margin-block: 34px; }
+.post-content hr::after { content: "· · ·"; color: var(--journal-accent); letter-spacing: .5em; font-size: 18px; }
+.post-content table { font: 16px/1.5 var(--journal-ui-font), sans-serif; border-collapse: collapse; }
+.post-content th, .post-content td { border-bottom: 1px solid var(--journal-rule); padding: 8px 14px 8px 0; text-align: left; }
+.post-content th { color: var(--journal-muted); font-weight: 600; font-size: 14px; }

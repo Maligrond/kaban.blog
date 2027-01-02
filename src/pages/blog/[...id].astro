@@ -29,6 +29,11 @@ const cities = post.data.cities
   .filter((city): city is CollectionEntry<"countries"> => !!city && !city.data.draft);
 const { Content } = await render(post);
 const shareImage=`/og/blog/${post.id.split('/').map(encodeURIComponent).join('/')}.jpg`;
+const words = (post.body || "").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").split(/\s+/).filter(Boolean).length;
+const readingMinutes = Math.max(1, Math.round(words / 180));
+const postIndex = posts.findIndex((item) => item.id === post.id);
+const newerPost = postIndex > 0 ? posts[postIndex - 1] : undefined;
+const olderPost = postIndex >= 0 && postIndex < posts.length - 1 ? posts[postIndex + 1] : undefined;
 ---
 
 <Layout title={post.data.title} description={postSummary(post.data.excerpt || post.data.description,180)} image={shareImage} imageAlt={post.data.title} imageWidth={1200} imageHeight={630} type="article" searchDescription={postSummary(post.data.excerpt || post.body, 180) || post.data.description}>
@@ -47,10 +52,16 @@ const shareImage=`/og/blog/${post.id.split('/').map(encodeURIComponent).join('/'
       </p>}
       <div id="post-meta" class="post-details post-meta-strip not-prose" aria-label="Дата и темы записи">
         <FormattedDate date={post.data.date} compact />
+        {post.data.format === 'article' && <span class="reading-time">· {readingMinutes} мин чтения</span>}
         {post.data.tags && post.data.tags.length > 0 && <ul class="post-tags" aria-label="Темы записи">
           {post.data.tags.map(tag => <li><a href={`/tags/${encodeURIComponent(tag)}/`} class="post-tag">{tag}</a></li>)}
         </ul>}
       </div>
+      <p class="post-share not-prose"><button type="button" data-share>Поделиться ↗</button><span data-share-status role="status"></span></p>
+      {(newerPost || olderPost) && <nav class="post-neighbors not-prose" aria-label="Соседние записи">
+        {olderPost ? <a href={`/blog/${olderPost.id}/`}><span>← Раньше</span>{olderPost.data.title}</a> : <span></span>}
+        {newerPost && <a class="post-neighbor-newer" href={`/blog/${newerPost.id}/`}><span>Позже →</span>{newerPost.data.title}</a>}
+      </nav>}
       <RelatedPosts
           currentPostId={post.id}
           currentTags={post.data.tags || []}
@@ -62,3 +73,32 @@ const shareImage=`/og/blog/${post.id.split('/').map(encodeURIComponent).join('/'
     </article>
   </Container>
 </Layout>
+<script>
+  function setupShare() {
+    const button = document.querySelector<HTMLButtonElement>("[data-share]");
+    if (!button || button.dataset.ready) return;
+    button.dataset.ready = "true";
+    button.addEventListener("click", async () => {
+      const status = document.querySelector<HTMLElement>("[data-share-status]");
+      try {
+        if (navigator.share) { await navigator.share({ title: document.title, url: location.href }); return; }
+        await navigator.clipboard.writeText(location.href);
+        if (status) status.textContent = "Ссылка скопирована";
+      } catch {}
+    });
+  }
+  setupShare();
+  document.addEventListener("astro:page-load", setupShare);
+</script>
+<style>
+  .post-share { display: flex; gap: 14px; align-items: baseline; max-width: var(--journal-reading-width); margin: 26px auto 0; font: 15px/1.5 var(--journal-ui-font), sans-serif; }
+  .post-share button { cursor: pointer; color: var(--journal-accent); padding: 4px 0; }
+  .post-share button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .post-share span { color: var(--journal-muted); font-size: 14px; }
+  .reading-time { color: var(--journal-muted); font-size: 14px; }
+  .post-neighbors { display: flex; justify-content: space-between; gap: 24px; max-width: var(--journal-reading-width); margin: 28px auto 0; padding-top: 18px; border-top: 1px solid var(--journal-rule); font: 16px/1.45 var(--journal-ui-font), sans-serif; }
+  .post-neighbors a { display: block; max-width: 46%; font-weight: 600; text-decoration: none; }
+  .post-neighbors a span { display: block; color: var(--journal-muted); font-size: 13px; font-weight: 400; margin-bottom: 3px; }
+  .post-neighbors a:hover { color: var(--journal-accent); }
+  .post-neighbor-newer { text-align: right; margin-left: auto; }
+</style>

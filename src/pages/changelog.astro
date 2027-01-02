@@ -1,0 +1,70 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import { getCollection } from "astro:content";
+
+type Update = { label: string; title: string; href: string; date: Date; note?: string };
+const formatLabel: Record<string, string> = { article: "Статья", note: "Заметка", photo: "Фото", link: "Ссылка" };
+const updates: Update[] = [
+  ...(await getCollection("blog", ({ data }) => !data.draft)).map((post) => ({
+    label: formatLabel[post.data.format] ?? "Запись",
+    title: post.data.title,
+    href: `/blog/${post.id}/`,
+    date: post.data.date,
+  })),
+  ...(await getCollection("books", ({ data }) => !data.draft)).map((entry) => ({
+    label: "Книга", title: entry.data.title, href: `/books/${entry.id}/`, date: entry.data.date, note: `${entry.data.rating}/5`,
+  })),
+  ...(await getCollection("games", ({ data }) => !data.draft)).map((entry) => ({
+    label: "Игра", title: entry.data.title, href: `/games/${entry.id}/`, date: entry.data.date, note: `${entry.data.rating}/5`,
+  })),
+  ...(await getCollection("movies", ({ data }) => !data.draft)).map((entry) => ({
+    label: "Фильм", title: entry.data.title, href: `/movies/${entry.id}/`, date: entry.data.date, note: `${entry.data.rating}/5`,
+  })),
+  ...(await getCollection("countries", ({ data }) => !data.draft)).map((entry) => ({
+    label: "Город", title: entry.data.title, href: `/countries/${entry.id}/`, date: entry.data.date, note: entry.data.country,
+  })),
+  ...(await getCollection("bookmarkItems")).map((entry) => ({
+    label: "Закладка", title: entry.data.title, href: entry.data.url, date: entry.data.date,
+  })),
+].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+
+const years = [...new Set(updates.map((update) => update.date.getUTCFullYear()))];
+const dateFmt = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: "UTC" });
+---
+
+<Layout title="Что нового" description="Все обновления сайта по датам: записи, книги, игры, фильмы и города">
+  <Container>
+    <div class="journal-page-heading">
+      <a href="/" class="back-to-notes">← Главная</a>
+      <h1>Что нового<span class="accent-dot">.</span></h1>
+      <p class="journal-page-intro">Всё, что появлялось на сайте, по датам. Собирается само.</p>
+    </div>
+    {years.map((year) => (
+      <section class="changelog-year" aria-label={`Обновления за ${year} год`}>
+        <h2>{year}</h2>
+        <ul>
+          {updates.filter((update) => update.date.getUTCFullYear() === year).map((update) => (
+            <li>
+              <time datetime={update.date.toISOString()}>{dateFmt.format(update.date)}</time>
+              <span class="changelog-label">{update.label}</span>
+              <a href={update.href}>{update.title}</a>
+              {update.note && <span class="changelog-note">{update.note}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </Container>
+</Layout>
+<style>
+  .changelog-year { margin-top: 34px; }
+  .changelog-year h2 { font: 700 26px/1.2 var(--journal-ui-font), sans-serif; margin-bottom: 8px; }
+  .changelog-year ul { list-style: none; margin: 0; padding: 0; font: 16px/1.5 var(--journal-ui-font), sans-serif; }
+  .changelog-year li { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--journal-rule); }
+  .changelog-year time { color: var(--journal-muted); min-width: 118px; font-size: 14px; }
+  .changelog-label { color: var(--journal-muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; min-width: 74px; }
+  .changelog-year a { font-weight: 600; text-decoration: none; }
+  .changelog-year a:hover { color: var(--journal-accent); }
+  .changelog-note { color: var(--journal-muted); font-size: 14px; }
+</style>

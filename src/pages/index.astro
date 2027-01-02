@@ -4,10 +4,65 @@ import Container from "@components/Container.astro";
 import { SITE, HOME, SOCIALS } from "@consts";
 import { getCollection } from "astro:content";
 import HomePost from "@components/HomePost.astro";
+
 const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
+// На главной крупно — только полноценные записи.
+// Короткие заметки, фото и ссылки уходят в боковую ленту, чтобы не спорить с постами.
+const recent = posts
+  .filter((post) => post.data.format === "article")
+  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
+
+type Update = { label: string; title: string; href: string; date: Date; note?: string };
+const formatLabel: Record<string, string> = {
+  note: "Заметка",
+  photo: "Фото",
+  link: "Ссылка",
+};
+const updates: Update[] = [
+  ...posts
+    .filter((post) => post.data.format !== "article")
+    .map((post) => ({
+      label: formatLabel[post.data.format] ?? "Запись",
+      title: post.data.title,
+      href: `/blog/${post.id}/`,
+      date: post.data.date,
+    })),
+  ...(await getCollection("books", ({ data }) => !data.draft)).map((entry) => ({
+    label: "Книга",
+    title: entry.data.title,
+    href: `/books/${entry.id}/`,
+    date: entry.data.date,
+    note: `${entry.data.rating}/5`,
+  })),
+  ...(await getCollection("games", ({ data }) => !data.draft)).map((entry) => ({
+    label: "Игра",
+    title: entry.data.title,
+    href: `/games/${entry.id}/`,
+    date: entry.data.date,
+    note: `${entry.data.rating}/5`,
+  })),
+  ...(await getCollection("movies", ({ data }) => !data.draft)).map((entry) => ({
+    label: "Фильм",
+    title: entry.data.title,
+    href: `/movies/${entry.id}/`,
+    date: entry.data.date,
+    note: `${entry.data.rating}/5`,
+  })),
+  ...(await getCollection("countries", ({ data }) => !data.draft)).map((entry) => ({
+    label: "Город",
+    title: entry.data.title,
+    href: `/countries/${entry.id}/`,
+    date: entry.data.date,
+    note: entry.data.country,
+  })),
+]
+  .sort((a, b) => b.date.valueOf() - a.date.valueOf())
+  .slice(0, 8);
+
+const dateFmt = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short", year: "numeric" });
+const cityCount = (await getCollection("countries", ({ data }) => !data.draft)).length;
 ---
 
 <Layout title={HOME.TITLE} description={HOME.DESCRIPTION}>
@@ -25,17 +80,34 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
           </div>
         </div>
       </section>
-      <section class="letter-feed" aria-labelledby="feed-title">
-        <h2 id="feed-title" class="letter-label">
-          Последние записи
-        </h2>
-        {recent.map((post) => (
-          <HomePost post={post} />
-        ))}
-        <a class="archive-link" href="/blog/">
-          Все записи <span aria-hidden="true">→</span>
-        </a>
-      </section>
+      <div class="home-grid">
+        <section class="letter-feed" aria-labelledby="feed-title">
+          <h2 id="feed-title" class="letter-label">Последние записи</h2>
+          {recent.map((post) => <HomePost post={post} />)}
+          <a class="archive-link" href="/blog/">
+            Все записи <span aria-hidden="true">→</span>
+          </a>
+        </section>
+        <aside class="home-updates" aria-labelledby="updates-title">
+          <h2 id="updates-title" class="letter-label">Недавно на сайте</h2>
+          <ul>
+            {updates.map((update) => (
+              <li>
+                <span class="update-label">{update.label}</span>
+                <a href={update.href}>{update.title}</a>
+                {update.note && <span class="update-note">{update.note}</span>}
+                <time datetime={update.date.toISOString()}>{dateFmt.format(update.date)}</time>
+              </li>
+            ))}
+          </ul>
+          <h2 class="letter-label home-best-title">Начать отсюда</h2>
+          <ul class="home-best">
+            <li><a href="/blog/italy/">Почему я выбрал Италию</a><span>главная история</span></li>
+            <li><a href="/blog/my-italian-app/">Свой Lingvist вместо подписки</a><span>тренажёр итальянского</span></li>
+            <li><a href="/world/">Мир</a><span>{cityCount} городов на карте</span></li>
+          </ul>
+        </aside>
+      </div>
       <nav class="letter-collections" aria-label="Мои подборки">
         <a href="/world/">Мир</a>
         <a href="/about/books/">Книги</a>
@@ -43,6 +115,7 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
         <a href="/about/movies/">Фильмы</a>
         <a href="/bookmarks/">Закладки</a>
         <a href="/now/">Сейчас</a>
+        <a href="/stats/">Цифры</a>
       </nav>
       <div class="letter-contact">
         {SOCIALS.map((social) => (
@@ -56,9 +129,6 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
   </Container>
 </Layout>
 <style>
-  .letter-home {
-    max-width: 850px;
-  }
   .letter-hello {
     display: flex;
     align-items: flex-start;
@@ -71,39 +141,87 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
     height: 56px;
   }
   .letter-hello h1 {
-    font:
-      700 27px/1.16 var(--journal-ui-font),
-      sans-serif;
+    font: 700 27px/1.16 var(--journal-ui-font), sans-serif;
     letter-spacing: -0.035em;
   }
   .letter-hello p {
     margin-top: 7px;
-    font:
-      18px/1.5 var(--journal-ui-font),
-      sans-serif;
+    font: 18px/1.5 var(--journal-ui-font), sans-serif;
   }
   .letter-links {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 18px;
     margin-top: 8px;
-    font:
-      14px/1.5 var(--journal-ui-font),
-      sans-serif;
+    font: 14px/1.5 var(--journal-ui-font), sans-serif;
     color: var(--journal-accent);
   }
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 56px;
+    align-items: start;
+  }
   .letter-feed {
-    margin-top: 36px;
     border-top: 1px solid var(--journal-rule);
     padding-top: 22px;
+    min-width: 0;
+  }
+  /* В узкой главной колонке фото идёт под текстом, а не сбоку. */
+  .letter-feed :global(.home-post-with-photos) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .letter-feed :global(.home-photos) {
+    max-width: 520px;
   }
   .letter-label {
     margin-bottom: 14px;
     color: var(--journal-muted);
-    font:
-      700 18px/1.3 var(--journal-ui-font),
-      sans-serif;
-    letter-spacing: -.02em;
+    font: 700 18px/1.3 var(--journal-ui-font), sans-serif;
+    letter-spacing: -0.02em;
+  }
+  .home-updates {
+    border-top: 1px solid var(--journal-rule);
+    padding-top: 22px;
+  }
+  .home-updates ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .home-updates li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--journal-rule);
+    font: 15px/1.45 var(--journal-ui-font), sans-serif;
+  }
+  .home-updates li:first-child {
+    padding-top: 2px;
+  }
+  .update-label {
+    display: block;
+    color: var(--journal-muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .home-updates a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .update-note {
+    color: var(--journal-muted);
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+  .home-best-title { margin-top: 30px; }
+  .home-best span { display: block; color: var(--journal-muted); font-size: 13px; margin-top: 1px; }
+  .home-updates time {
+    display: block;
+    color: var(--journal-muted);
+    font-size: 13px;
+    margin-top: 2px;
   }
   .letter-collections {
     display: flex;
@@ -112,22 +230,24 @@ const recent = posts.slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
     padding-top: 20px;
     margin-top: 25px;
     border-top: 1px solid var(--journal-rule);
-    font:
-      20px/1.4 var(--journal-ui-font),
-      sans-serif;
+    font: 20px/1.4 var(--journal-ui-font), sans-serif;
   }
   .letter-contact {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 20px;
     margin-top: 12px;
-    font:
-      14px/1.5 var(--journal-ui-font),
-      sans-serif;
+    font: 14px/1.5 var(--journal-ui-font), sans-serif;
     color: var(--journal-muted);
   }
   .letter-home a:hover {
     color: var(--journal-accent);
+  }
+  @media (max-width: 900px) {
+    .home-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+    }
   }
   @media (max-width: 640px) {
     .letter-hello {

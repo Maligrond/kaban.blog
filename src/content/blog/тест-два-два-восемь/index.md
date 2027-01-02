@@ -5,7 +5,7 @@ description: Тест два два восемь
 descriptionAutomatic: true
 date: 2026-12-26
 tags: []
-draft: false
+draft: true
 cover: photo-91a25bd0-016a-4f12-9740-a0e36f34d0cb.jpg
 coverAlt: 4770.jpg
 ---
